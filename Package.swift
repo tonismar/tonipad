@@ -11,6 +11,11 @@ let package = Package(
             name: "ToniPad",
             path: "Sources/ToniPad",
             exclude: ["Assets.xcassets"]
+        ),
+        .testTarget(
+            name: "ToniPadTests",
+            dependencies: ["ToniPad"],
+            path: "Tests/ToniPadTests"
         )
     ]
 )

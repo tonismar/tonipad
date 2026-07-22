@@ -6,9 +6,12 @@ SWIFT = xcrun swift
 ASSETS_SRC = Sources/ToniPad/Assets.xcassets
 PARTIAL_PLIST = $(BUILD_DIR)/asset-generated-info.plist
 
-.PHONY: build clean run bundle all
+.PHONY: build clean run bundle test all
 
 all: bundle
+
+test:
+	$(SWIFT) test
 
 build:
 	$(SWIFT) build -c release

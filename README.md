@@ -146,6 +146,16 @@ open ToniPad.xcodeproj
 
 Then press **Cmd + R** to build and run.
 
+### Run Tests
+
+```bash
+# Run all tests
+make test
+
+# Or directly
+xcrun swift test
+```
+
 ---
 
 ## Make Targets
@@ -155,7 +165,29 @@ Then press **Cmd + R** to build and run.
 | `make build` | Build the app in release mode |
 | `make bundle` | Create a `.app` bundle in `.build/release/` |
 | `make run` | Build and run the app |
+| `make test` | Run all tests |
 | `make clean` | Remove build artifacts |
+
+---
+
+## Testing
+
+```bash
+# Run all tests
+xcrun swift test
+```
+
+**Test Suites (85 tests):**
+
+| Suite | Tests | Covers |
+|---|---|---|
+| `DocumentTests` | 9 | Init, properties, Codable encode/decode |
+| `AppStateTests` | 18 | Document CRUD, settings, save/load |
+| `FileTypeTests` | 21 | URL detection, extensions, names |
+| `SessionManagerTests` | 5 | Save/load/clear session persistence |
+| `FileServiceTests` | 8 | Read/write files, save document |
+| `FileColorTests` | 17 | Color and icon mapping per file type |
+| `ThemeModeTests` | 7 | Theme enum, color scheme, persistence |
 
 ---
 
