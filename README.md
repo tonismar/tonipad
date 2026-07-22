@@ -17,7 +17,7 @@ A simple, native macOS text editor built with SwiftUI.
 - **Word Wrap** -- toggleable word wrapping
 - **Configurable Tab Size** -- 2, 4, or 8 spaces
 - **Font Picker** -- choose any font and size via the native macOS font panel
-- **File Type Awareness** -- recognizes 17 file types (Swift, Python, JavaScript, TypeScript, HTML, CSS, JSON, XML, C, C++, Java, Ruby, PHP, Shell, Markdown, YAML, TOML)
+- **Dark/Light Theme** -- switch between system, light, and dark themes via the View menu
 - **Session Persistence** -- auto-saves and restores your full session (open documents, cursor positions, scroll offsets, and settings) across launches
 - **Save / Save As / Close** -- standard file operations with unsaved-changes confirmation
 - **Status Bar** -- displays cursor position, line count, character count, file path, and encoding

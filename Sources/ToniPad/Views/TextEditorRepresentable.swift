@@ -63,6 +63,14 @@ struct TextEditorRepresentable: NSViewRepresentable {
         textView.font = font
         coordinator.currentTabSize = tabSize
 
+        textView.backgroundColor = NSColor.textBackgroundColor
+        textView.textColor = NSColor.labelColor
+        textView.insertionPointColor = NSColor.labelColor
+        textView.selectedTextAttributes = [
+            .backgroundColor: NSColor.controlAccentColor.withAlphaComponent(0.3),
+            .foregroundColor: NSColor.labelColor
+        ]
+
         if wordWrap {
             textView.textContainer?.widthTracksTextView = true
             textView.isHorizontallyResizable = false

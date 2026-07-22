@@ -119,6 +119,17 @@ struct ToniPadApp: App {
 
                 Divider()
 
+                Menu("Theme") {
+                    ForEach(ThemeMode.allCases, id: \.self) { mode in
+                        Button(mode.displayName) {
+                            appState.themeMode = mode
+                            appState.saveSettings()
+                        }
+                    }
+                }
+
+                Divider()
+
                 Button("Choose Font...") {
                     showFontPicker()
                 }
@@ -186,5 +197,6 @@ struct ContentView: View {
 
     var body: some View {
         MainView(appState: appState)
+            .preferredColorScheme(appState.themeMode.colorScheme)
     }
 }

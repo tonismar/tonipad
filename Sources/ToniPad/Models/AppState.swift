@@ -2,6 +2,28 @@ import Foundation
 import SwiftUI
 import Combine
 
+enum ThemeMode: String, CaseIterable {
+    case system
+    case light
+    case dark
+
+    var displayName: String {
+        switch self {
+        case .system: return "System"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
+
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 final class AppState: ObservableObject {
     @Published var documents: [Document] = []
     @Published var activeDocumentID: UUID?
@@ -16,6 +38,7 @@ final class AppState: ObservableObject {
     @Published var matchCase: Bool = false
     @Published var contentChanged = Date()
     @Published var tabSize: Int = 4
+    @Published var themeMode: ThemeMode = .system
 
     var activeDocument: Document? {
         get { documents.first { $0.id == activeDocumentID } }
@@ -119,6 +142,7 @@ final class AppState: ObservableObject {
         defaults.set(fontName, forKey: "fontName")
         defaults.set(fontSize, forKey: "fontSize")
         defaults.set(tabSize, forKey: "tabSize")
+        defaults.set(themeMode.rawValue, forKey: "themeMode")
     }
 
     func loadSettings() {
@@ -131,11 +155,16 @@ final class AppState: ObservableObject {
             defaults.set("Menlo", forKey: "fontName")
             defaults.set(CGFloat(14), forKey: "fontSize")
             defaults.set(4, forKey: "tabSize")
+            defaults.set(ThemeMode.system.rawValue, forKey: "themeMode")
             defaults.set(true, forKey: "hasLaunchedBefore")
         }
         wordWrap = defaults.bool(forKey: "wordWrap")
         fontName = defaults.string(forKey: "fontName") ?? "Menlo"
         fontSize = defaults.double(forKey: "fontSize") > 0 ? defaults.double(forKey: "fontSize") : 14
         tabSize = defaults.integer(forKey: "tabSize") > 0 ? defaults.integer(forKey: "tabSize") : 4
+        if let savedTheme = defaults.string(forKey: "themeMode"),
+           let mode = ThemeMode(rawValue: savedTheme) {
+            themeMode = mode
+        }
     }
 }
