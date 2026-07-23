@@ -23,6 +23,7 @@ struct EditorView: View {
                 isEditable: true,
                 wordWrap: appState.wordWrap,
                 tabSize: appState.tabSize,
+                fileType: fileType,
                 onTextChange: { _ in
                     document.isModified = true
                     appState.contentChanged = Date()
@@ -52,6 +53,13 @@ struct EditorView: View {
                 NotificationCenter.default.post(name: .goToLineNotification, object: line)
             }
         }
+    }
+
+    private var fileType: FileType {
+        if let url = document.fileURL {
+            return FileType.from(url: url)
+        }
+        return .text
     }
 
     private var lineCount: Int {

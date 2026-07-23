@@ -7,6 +7,7 @@ struct TextEditorRepresentable: NSViewRepresentable {
     let isEditable: Bool
     let wordWrap: Bool
     let tabSize: Int
+    let fileType: FileType
     let onTextChange: (String) -> Void
     let onCursorChange: (Int, Int) -> Void
 
@@ -20,14 +21,13 @@ struct TextEditorRepresentable: NSViewRepresentable {
 
         textView.font = font
         textView.isEditable = isEditable
-        textView.isRichText = false
+        textView.isRichText = true
         textView.allowsUndo = true
         textView.autoresizingMask = [.width, .height]
         textView.textContainerInset = NSSize(width: 2, height: 8)
         textView.textContainer?.lineFragmentPadding = 0
         textView.delegate = context.coordinator
         textView.backgroundColor = NSColor.textBackgroundColor
-        textView.textColor = NSColor.labelColor
         textView.insertionPointColor = NSColor.labelColor
         textView.selectedTextAttributes = [
             .backgroundColor: NSColor.controlAccentColor.withAlphaComponent(0.3),
@@ -43,7 +43,8 @@ struct TextEditorRepresentable: NSViewRepresentable {
             textView.textContainer?.containerSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: CGFloat.greatestFiniteMagnitude)
         }
 
-        textView.string = text
+        let highlighted = SyntaxHighlighter.highlight(text, font: font, fileType: fileType)
+        textView.textStorage?.setAttributedString(highlighted)
 
         NotificationCenter.default.addObserver(
             context.coordinator,
@@ -64,7 +65,6 @@ struct TextEditorRepresentable: NSViewRepresentable {
         coordinator.currentTabSize = tabSize
 
         textView.backgroundColor = NSColor.textBackgroundColor
-        textView.textColor = NSColor.labelColor
         textView.insertionPointColor = NSColor.labelColor
         textView.selectedTextAttributes = [
             .backgroundColor: NSColor.controlAccentColor.withAlphaComponent(0.3),
@@ -83,23 +83,38 @@ struct TextEditorRepresentable: NSViewRepresentable {
         if !coordinator.isUpdating && textView.string != text && !textView.hasMarkedText() {
             let savedRange = textView.selectedRange
             coordinator.isUpdating = true
-            textView.string = text
+            let highlighted = SyntaxHighlighter.highlight(text, font: font, fileType: fileType)
+            textView.textStorage?.setAttributedString(highlighted)
             coordinator.isUpdating = false
             let nsLength = (text as NSString).length
             if savedRange.location <= nsLength {
                 textView.selectedRange = savedRange
             }
+        } else if coordinator.lastFileType != fileType {
+            let savedRange = textView.selectedRange
+            coordinator.isUpdating = true
+            let highlighted = SyntaxHighlighter.highlight(textView.string, font: font, fileType: fileType)
+            textView.textStorage?.setAttributedString(highlighted)
+            let nsLength = (textView.string as NSString).length
+            if savedRange.location <= nsLength {
+                textView.selectedRange = savedRange
+            }
+            coordinator.isUpdating = false
         }
+
+        coordinator.lastFileType = fileType
     }
 
     class Coordinator: NSObject, NSTextViewDelegate {
         var parent: TextEditorRepresentable
         var isUpdating = false
         var currentTabSize = 4
+        var lastFileType: FileType?
 
         init(_ parent: TextEditorRepresentable) {
             self.parent = parent
             self.currentTabSize = parent.tabSize
+            self.lastFileType = parent.fileType
         }
 
         func textDidChange(_ notification: Notification) {
@@ -107,9 +122,19 @@ struct TextEditorRepresentable: NSViewRepresentable {
             guard !isUpdating else { return }
 
             let currentText = textView.string
+            let savedRange = textView.selectedRange
             parent.text = currentText
             parent.onTextChange(currentText)
             updateCursorInfo(textView)
+
+            isUpdating = true
+            let highlighted = SyntaxHighlighter.highlight(currentText, font: parent.font, fileType: parent.fileType)
+            textView.textStorage?.setAttributedString(highlighted)
+            let nsLength = (currentText as NSString).length
+            if savedRange.location <= nsLength {
+                textView.selectedRange = savedRange
+            }
+            isUpdating = false
         }
 
         func textView(_ textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {

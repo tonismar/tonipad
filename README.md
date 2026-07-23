@@ -17,6 +17,7 @@ A simple, native macOS text editor built with SwiftUI.
 - **Word Wrap** -- toggleable word wrapping
 - **Configurable Tab Size** -- 2, 4, or 8 spaces
 - **Font Picker** -- choose any font and size via the native macOS font panel
+- **Syntax Highlighting** -- VS Code Dark+ colorscheme for JSON, YAML, Markdown (bold/italic), PHP, JavaScript/TypeScript (template literals, regex), CSS, and HTML files
 - **Dark/Light Theme** -- switch between system, light, and dark themes via the View menu
 - **Session Persistence** -- auto-saves and restores your full session (open documents, cursor positions, scroll offsets, and settings) across launches
 - **Save / Save As / Close** -- standard file operations with unsaved-changes confirmation
@@ -37,7 +38,7 @@ The app follows a **centralized-state / MVVM-inspired** pattern:
 | **State** | `AppState.swift` -- single `ObservableObject` acting as the central application state |
 | **Model** | `Document.swift` -- represents a single open document (content, URL, cursor, scroll) |
 | **Views** | `MainView`, `EditorView`, `TabBarView`, `FindReplaceView`, `StatusBarView`, `LineNumbersView` |
-| **Services** | `FileService`, `SessionManager`, `FontManager`, `FileColors` -- file I/O, session persistence, font panel, file-type colors |
+| **Services** | `FileService`, `SessionManager`, `FontManager`, `SyntaxHighlighter`, `FileColors` -- file I/O, session persistence, font panel, syntax highlighting, file-type colors |
 | **Extensions** | `ViewExtensions.swift` -- helpers and modifiers |
 
 ### Project Structure
@@ -60,6 +61,7 @@ Sources/ToniPad/
 │   ├── FileService.swift         # File open/save/close
 │   ├── SessionManager.swift      # Session persistence
 │   ├── FontManager.swift         # Font panel integration
+│   ├── SyntaxHighlighter.swift   # Language tokenization & coloring
 │   └── FileColors.swift          # File-type colors/icons
 └── Extensions/
     └── ViewExtensions.swift      # View modifiers
@@ -177,7 +179,7 @@ xcrun swift test
 xcrun swift test
 ```
 
-**Test Suites (85 tests):**
+**Test Suites (87 tests):**
 
 | Suite | Tests | Covers |
 |---|---|---|
@@ -188,6 +190,7 @@ xcrun swift test
 | `FileServiceTests` | 8 | Read/write files, save document |
 | `FileColorTests` | 17 | Color and icon mapping per file type |
 | `ThemeModeTests` | 7 | Theme enum, color scheme, persistence |
+| `SyntaxHighlightingTests` | 2 | JSON key/value color separation and pattern matching |
 
 ---
 

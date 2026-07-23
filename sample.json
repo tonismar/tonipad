@@ -1,0 +1,21 @@
+{
+    "name": "ToniPad",
+    "version": 2.5,
+    "released": true,
+    "details": null,
+    "tags": ["editor", "macos", 2024],
+    "metadata": {
+        "author": "Toni",
+        "lines": 12400,
+        "active": true,
+        "notes": "line1\nline2\tindented"
+    },
+    "config": {
+        "tab_size": 4,
+        "font_size": 14.5,
+        "show_line_numbers": true,
+        "word_wrap": false,
+        "theme": "dark",
+        "rate": -3.5e2
+    }
+}
