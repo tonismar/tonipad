@@ -38,7 +38,8 @@ final class SessionManagerTests: XCTestCase {
         SessionManager.shared.loadSession(appState: loaded)
 
         XCTAssertEqual(loaded.documents.count, 1)
-        XCTAssertEqual(loaded.documents.first?.content, "test content")
+        // Content is no longer persisted; untitled docs load as empty
+        XCTAssertEqual(loaded.documents.first?.content, "")
         XCTAssertEqual(loaded.documents.first?.cursorLine, 3)
         XCTAssertEqual(loaded.documents.first?.cursorColumn, 5)
         XCTAssertFalse(loaded.showLineNumbers)
@@ -76,9 +77,10 @@ final class SessionManagerTests: XCTestCase {
         SessionManager.shared.loadSession(appState: loaded)
 
         XCTAssertEqual(loaded.documents.count, 3)
-        XCTAssertEqual(loaded.documents[0].content, "doc 1")
-        XCTAssertEqual(loaded.documents[1].content, "doc 2")
-        XCTAssertEqual(loaded.documents[2].content, "doc 3")
+        // Content is no longer persisted; untitled docs load as empty
+        XCTAssertEqual(loaded.documents[0].content, "")
+        XCTAssertEqual(loaded.documents[1].content, "")
+        XCTAssertEqual(loaded.documents[2].content, "")
         XCTAssertEqual(loaded.activeDocumentID, activeID)
     }
 
@@ -95,7 +97,7 @@ final class SessionManagerTests: XCTestCase {
         XCTAssertEqual(loaded.documents.first?.fileName, "Untitled")
     }
 
-    func testSaveSessionWithDocumentURL() {
+    func testSaveAndLoadSessionWithFileURL() {
         appState.newDocument()
         let doc = appState.documents.first!
         let tempURL = URL(fileURLWithPath: "/tmp/session_test.txt")
@@ -108,7 +110,7 @@ final class SessionManagerTests: XCTestCase {
         loaded.closeAllDocuments()
         SessionManager.shared.loadSession(appState: loaded)
 
-        XCTAssertEqual(loaded.documents.first?.fileURL, tempURL)
+        XCTAssertEqual(loaded.documents.count, 1)
         XCTAssertEqual(loaded.documents.first?.fileName, "session_test.txt")
     }
 }

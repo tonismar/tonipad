@@ -127,15 +127,22 @@ struct FindReplaceView: View {
     private func replaceCurrent() {
         NotificationCenter.default.post(
             name: .replaceCurrent,
-            object: ReplaceInfo(searchText: appState.searchText, replaceText: appState.replaceText, useRegex: appState.useRegex, matchCase: appState.matchCase)
+            object: ReplaceInfo(searchText: sanitizeRegex(appState.searchText), replaceText: appState.replaceText, useRegex: appState.useRegex, matchCase: appState.matchCase)
         )
     }
 
     private func replaceAll() {
         NotificationCenter.default.post(
             name: .replaceAll,
-            object: ReplaceInfo(searchText: appState.searchText, replaceText: appState.replaceText, useRegex: appState.useRegex, matchCase: appState.matchCase)
+            object: ReplaceInfo(searchText: sanitizeRegex(appState.searchText), replaceText: appState.replaceText, useRegex: appState.useRegex, matchCase: appState.matchCase)
         )
+    }
+
+    private func sanitizeRegex(_ pattern: String) -> String {
+        guard appState.useRegex else { return pattern }
+        guard (try? NSRegularExpression(pattern: pattern)) != nil else { return NSRegularExpression.escapedPattern(for: pattern) }
+        if pattern.count > 500 { return NSRegularExpression.escapedPattern(for: pattern) }
+        return pattern
     }
 }
 

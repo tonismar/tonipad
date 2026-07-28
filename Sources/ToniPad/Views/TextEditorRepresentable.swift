@@ -17,7 +17,7 @@ struct TextEditorRepresentable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSTextView.scrollableTextView()
-        let textView = scrollView.documentView as! NSTextView
+        guard let textView = scrollView.documentView as? NSTextView else { return scrollView }
 
         textView.font = font
         textView.isEditable = isEditable
@@ -57,7 +57,7 @@ struct TextEditorRepresentable: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSScrollView, context: Context) {
-        let textView = nsView.documentView as! NSTextView
+        guard let textView = nsView.documentView as? NSTextView else { return }
         let coordinator = context.coordinator
 
         coordinator.parent = self
@@ -165,7 +165,7 @@ struct TextEditorRepresentable: NSViewRepresentable {
         @objc func handleGoToLine(_ notification: Notification) {
             guard let line = notification.object as? Int else { return }
             guard let scrollView = findTextViewScrollView() else { return }
-            let textView = scrollView.documentView as! NSTextView
+            guard let textView = scrollView.documentView as? NSTextView else { return }
             let nsString = textView.string as NSString
             let lines = textView.string.components(separatedBy: .newlines)
             let targetLine = min(max(line, 1), lines.count)

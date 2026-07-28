@@ -24,7 +24,7 @@ struct StatusBarView: View {
             Spacer()
 
             if let doc = appState.activeDocument {
-                Text(doc.fileURL?.path ?? "Untitled")
+                Text(doc.fileURL?.lastPathComponent ?? "Untitled")
                     .font(.system(size: 11, design: .monospaced))
                     .foregroundColor(.secondary)
                     .lineLimit(1)

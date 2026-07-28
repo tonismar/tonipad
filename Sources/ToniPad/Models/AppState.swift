@@ -78,16 +78,17 @@ final class AppState: ObservableObject {
     }
 
     func openDocument(_ url: URL) -> Bool {
-        if let existing = documents.first(where: { $0.fileURL == url }) {
+        let resolved = FileService.resolve(url)
+        if let existing = documents.first(where: { $0.fileURL?.resolvingSymlinksInPath() == resolved }) {
             activeDocumentID = existing.id
             return true
         }
 
-        guard let content = try? String(contentsOf: url, encoding: .utf8) else {
+        guard let content = try? String(contentsOf: resolved, encoding: .utf8) else {
             return false
         }
 
-        let doc = Document(content: content, fileName: url.lastPathComponent, fileURL: url)
+        let doc = Document(content: content, fileName: resolved.lastPathComponent, fileURL: resolved)
         documents.append(doc)
         activeDocumentID = doc.id
         return true
@@ -114,8 +115,9 @@ final class AppState: ObservableObject {
 
     func saveDocument(_ doc: Document) -> Bool {
         guard let url = doc.fileURL else { return false }
+        let resolved = FileService.resolve(url)
         do {
-            try doc.content.write(to: url, atomically: true, encoding: .utf8)
+            try doc.content.write(to: resolved, atomically: true, encoding: .utf8)
             doc.isModified = false
             return true
         } catch {
@@ -124,10 +126,11 @@ final class AppState: ObservableObject {
     }
 
     func saveDocumentAs(_ doc: Document, to url: URL) -> Bool {
+        let resolved = FileService.resolve(url)
         do {
-            try doc.content.write(to: url, atomically: true, encoding: .utf8)
-            doc.fileURL = url
-            doc.fileName = url.lastPathComponent
+            try doc.content.write(to: resolved, atomically: true, encoding: .utf8)
+            doc.fileURL = resolved
+            doc.fileName = resolved.lastPathComponent
             doc.isModified = false
             return true
         } catch {

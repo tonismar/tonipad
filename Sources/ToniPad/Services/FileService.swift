@@ -4,6 +4,11 @@ import UniformTypeIdentifiers
 
 final class FileService {
 
+    /// Resolves symlinks and standardizes a file URL before reading or writing.
+    static func resolve(_ url: URL) -> URL {
+        (try? url.resolvingSymlinksInPath()) ?? url.standardized
+    }
+
     static func showOpenPanel() -> URL? {
         let panel = NSOpenPanel()
         panel.title = "Open File"
@@ -130,12 +135,12 @@ final class FileService {
     }
 
     static func readFile(at url: URL) -> String? {
-        return try? String(contentsOf: url, encoding: .utf8)
+        return try? String(contentsOf: resolve(url), encoding: .utf8)
     }
 
     static func writeFile(_ content: String, to url: URL) -> Bool {
         do {
-            try content.write(to: url, atomically: true, encoding: .utf8)
+            try content.write(to: resolve(url), atomically: true, encoding: .utf8)
             return true
         } catch {
             return false

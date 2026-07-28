@@ -80,10 +80,8 @@ final class SessionManager {
             documents: appState.documents.map { doc in
                 DocumentData(
                     id: doc.id.uuidString,
-                    content: doc.content,
                     fileName: doc.fileName,
-                    fileURL: doc.fileURL?.absoluteString,
-                    isModified: doc.isModified,
+                    fileURL: doc.fileURL?.path,
                     cursorLine: doc.cursorLine,
                     cursorColumn: doc.cursorColumn,
                     scrollOffset: doc.scrollOffset
@@ -103,7 +101,8 @@ final class SessionManager {
 
     func loadSession(appState: AppState) {
         guard let data = try? Data(contentsOf: sessionFile),
-              let session = try? JSONDecoder().decode(SessionData.self, from: data) else {
+              let session = try? JSONDecoder().decode(SessionData.self, from: data),
+              session.version == 1 else {
             appState.newDocument()
             return
         }
@@ -116,10 +115,17 @@ final class SessionManager {
 
         for docData in session.documents {
             let uuid = UUID(uuidString: docData.id) ?? UUID()
+            let content: String
+            if let url = docData.fileURL.flatMap({ URL(fileURLWithPath: $0) }),
+               let fileContent = try? String(contentsOf: url, encoding: .utf8) {
+                content = fileContent
+            } else {
+                content = ""
+            }
             let doc = Document(
-                content: docData.content,
+                content: content,
                 fileName: docData.fileName,
-                fileURL: docData.fileURL.flatMap { URL(string: $0) },
+                fileURL: docData.fileURL.flatMap { URL(fileURLWithPath: $0) },
                 id: uuid
             )
             doc.isModified = docData.isModified
@@ -169,11 +175,20 @@ struct SessionData: Codable {
 
 struct DocumentData: Codable {
     let id: String
-    let content: String
     let fileName: String
     let fileURL: String?
     let isModified: Bool
     let cursorLine: Int
     let cursorColumn: Int
     let scrollOffset: CGFloat
+
+    init(id: String, fileName: String, fileURL: String?, cursorLine: Int = 1, cursorColumn: Int = 1, scrollOffset: CGFloat = 0) {
+        self.id = id
+        self.fileName = fileName
+        self.fileURL = fileURL
+        self.isModified = false
+        self.cursorLine = cursorLine
+        self.cursorColumn = cursorColumn
+        self.scrollOffset = scrollOffset
+    }
 }

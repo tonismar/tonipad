@@ -182,7 +182,6 @@ struct ToniPadApp: App {
             Version 1.0.0
 
             Created by ToniSmar
-            tonismar@gmail.com
 
             Licensed under the MIT License.
             """

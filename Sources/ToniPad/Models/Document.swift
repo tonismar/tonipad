@@ -51,10 +51,11 @@ extension Document: Codable {
         let scrollOffset = try container.decode(CGFloat.self, forKey: .scrollOffset)
 
         let uuid = UUID(uuidString: idString) ?? UUID()
+        let fileURL = urlString.flatMap { URL(fileURLWithPath: $0) }
         self.init(
             content: content,
             fileName: fileName,
-            fileURL: urlString.flatMap { URL(string: $0) },
+            fileURL: fileURL,
             id: uuid
         )
         self.isModified = isModified
@@ -68,7 +69,7 @@ extension Document: Codable {
         try container.encode(id.uuidString, forKey: .id)
         try container.encode(content, forKey: .content)
         try container.encode(fileName, forKey: .fileName)
-        try container.encode(fileURL?.absoluteString, forKey: .fileURL)
+        try container.encode(fileURL?.path, forKey: .fileURL)
         try container.encode(isModified, forKey: .isModified)
         try container.encode(cursorLine, forKey: .cursorLine)
         try container.encode(cursorColumn, forKey: .cursorColumn)
