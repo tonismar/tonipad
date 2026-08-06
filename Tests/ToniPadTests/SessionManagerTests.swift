@@ -38,8 +38,7 @@ final class SessionManagerTests: XCTestCase {
         SessionManager.shared.loadSession(appState: loaded)
 
         XCTAssertEqual(loaded.documents.count, 1)
-        // Content is no longer persisted; untitled docs load as empty
-        XCTAssertEqual(loaded.documents.first?.content, "")
+        XCTAssertEqual(loaded.documents.first?.content, "test content")
         XCTAssertEqual(loaded.documents.first?.cursorLine, 3)
         XCTAssertEqual(loaded.documents.first?.cursorColumn, 5)
         XCTAssertFalse(loaded.showLineNumbers)
@@ -77,11 +76,24 @@ final class SessionManagerTests: XCTestCase {
         SessionManager.shared.loadSession(appState: loaded)
 
         XCTAssertEqual(loaded.documents.count, 3)
-        // Content is no longer persisted; untitled docs load as empty
-        XCTAssertEqual(loaded.documents[0].content, "")
-        XCTAssertEqual(loaded.documents[1].content, "")
-        XCTAssertEqual(loaded.documents[2].content, "")
+        XCTAssertEqual(loaded.documents[0].content, "doc 1")
+        XCTAssertEqual(loaded.documents[1].content, "doc 2")
+        XCTAssertEqual(loaded.documents[2].content, "doc 3")
         XCTAssertEqual(loaded.activeDocumentID, activeID)
+    }
+
+    func testLoadSessionTwiceDoesNotDuplicateDocuments() {
+        appState.newDocument()
+        appState.documents.first?.content = "unique content"
+        SessionManager.shared.saveSession(appState: appState)
+
+        let loaded = AppState()
+        loaded.closeAllDocuments()
+        SessionManager.shared.loadSession(appState: loaded)
+        SessionManager.shared.loadSession(appState: loaded)
+
+        XCTAssertEqual(loaded.documents.count, 1)
+        XCTAssertEqual(loaded.documents.first?.content, "unique content")
     }
 
     func testClearSession() {

@@ -82,6 +82,8 @@ final class SessionManager {
                     id: doc.id.uuidString,
                     fileName: doc.fileName,
                     fileURL: doc.fileURL?.path,
+                    content: doc.content,
+                    isModified: doc.isModified,
                     cursorLine: doc.cursorLine,
                     cursorColumn: doc.cursorColumn,
                     scrollOffset: doc.scrollOffset
@@ -100,6 +102,9 @@ final class SessionManager {
     }
 
     func loadSession(appState: AppState) {
+        guard !appState.hasRestoredSession else { return }
+        appState.hasRestoredSession = true
+
         guard let data = try? Data(contentsOf: sessionFile),
               let session = try? JSONDecoder().decode(SessionData.self, from: data),
               session.version == 1 else {
@@ -115,15 +120,8 @@ final class SessionManager {
 
         for docData in session.documents {
             let uuid = UUID(uuidString: docData.id) ?? UUID()
-            let content: String
-            if let url = docData.fileURL.flatMap({ URL(fileURLWithPath: $0) }),
-               let fileContent = try? String(contentsOf: url, encoding: .utf8) {
-                content = fileContent
-            } else {
-                content = ""
-            }
             let doc = Document(
-                content: content,
+                content: docData.content,
                 fileName: docData.fileName,
                 fileURL: docData.fileURL.flatMap { URL(fileURLWithPath: $0) },
                 id: uuid
@@ -177,18 +175,39 @@ struct DocumentData: Codable {
     let id: String
     let fileName: String
     let fileURL: String?
+    let content: String
     let isModified: Bool
     let cursorLine: Int
     let cursorColumn: Int
     let scrollOffset: CGFloat
 
-    init(id: String, fileName: String, fileURL: String?, cursorLine: Int = 1, cursorColumn: Int = 1, scrollOffset: CGFloat = 0) {
+    init(id: String, fileName: String, fileURL: String?, content: String = "", isModified: Bool = false, cursorLine: Int = 1, cursorColumn: Int = 1, scrollOffset: CGFloat = 0) {
         self.id = id
         self.fileName = fileName
         self.fileURL = fileURL
-        self.isModified = false
+        self.content = content
+        self.isModified = isModified
         self.cursorLine = cursorLine
         self.cursorColumn = cursorColumn
         self.scrollOffset = scrollOffset
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        fileName = try container.decode(String.self, forKey: .fileName)
+        fileURL = try container.decodeIfPresent(String.self, forKey: .fileURL)
+        cursorLine = try container.decodeIfPresent(Int.self, forKey: .cursorLine) ?? 1
+        cursorColumn = try container.decodeIfPresent(Int.self, forKey: .cursorColumn) ?? 1
+        scrollOffset = try container.decodeIfPresent(CGFloat.self, forKey: .scrollOffset) ?? 0
+        isModified = try container.decodeIfPresent(Bool.self, forKey: .isModified) ?? false
+        if let content = try container.decodeIfPresent(String.self, forKey: .content) {
+            self.content = content
+        } else if let url = fileURL.flatMap({ URL(fileURLWithPath: $0) }),
+                  let fileContent = try? String(contentsOf: url, encoding: .utf8) {
+            content = fileContent
+        } else {
+            content = ""
+        }
     }
 }

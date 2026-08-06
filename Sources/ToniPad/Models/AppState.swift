@@ -40,6 +40,8 @@ final class AppState: ObservableObject {
     @Published var tabSize: Int = 4
     @Published var themeMode: ThemeMode = .system
 
+    var hasRestoredSession = false
+
     var activeDocument: Document? {
         get { documents.first { $0.id == activeDocumentID } }
         set {
